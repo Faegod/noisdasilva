@@ -139,6 +139,13 @@ class AudioEngine {
       this.resume()
       return
     }
+    // iOS 16.4+/17: sessão "playback" para tocar mesmo com a chave de silêncio ativada.
+    try {
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+      if (session) session.type = 'playback'
+    } catch {
+      /* ignore */
+    }
     const Ctor = window.AudioContext ?? (window as WebkitWindow).webkitAudioContext
     if (!Ctor) return
     let ctx: AudioContext
@@ -513,8 +520,13 @@ class AudioEngine {
     this.applyMusicLevel(1.3)
   }
 
+  /** Contagem de mídias tocando: duas mídias não "desabaixam" uma à outra. */
+  private duckCount = 0
   duck = (on: boolean): void => {
-    this.ducked = on
+    this.duckCount = Math.max(0, this.duckCount + (on ? 1 : -1))
+    const next = this.duckCount > 0
+    if (next === this.ducked) return
+    this.ducked = next
     this.applyMusicLevel(0.2)
   }
 

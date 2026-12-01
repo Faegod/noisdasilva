@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { config } from '../content'
 import { useStore } from '../lib/store'
 import { audio } from '../lib/audio'
-import { INTRO, INTRO_REDUCED } from '../scene/shared'
+import { INTRO, INTRO_REDUCED } from '../lib/timeline'
 
 /** Sobreposição tipográfica da abertura. A câmera e o céu são conduzidos pela cena. */
 export function Intro() {

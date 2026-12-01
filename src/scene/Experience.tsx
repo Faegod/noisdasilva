@@ -1,3 +1,4 @@
+import './colorSetup'
 import { useEffect, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'

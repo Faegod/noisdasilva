@@ -54,7 +54,7 @@ export function LabelProjector() {
           p.project(camera)
           const x = (p.x * 0.5 + 0.5) * size.width
           const y = (-p.y * 0.5 + 0.5) * size.height
-          const inside = x > -40 && x < size.width + 40 && y > -20 && y < size.height + 20
+          const inside = x > 70 && x < size.width - 70 && y > 40 && y < size.height - 40
           const star = group.startsWith('stars')
           const w = star ? 70 : 150
           const h = star ? 22 : 40

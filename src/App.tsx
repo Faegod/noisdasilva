@@ -40,7 +40,7 @@ export default function App() {
 
   const enter = (sound: boolean) => {
     audio.unlock()
-    if (!sound) audio.setMuted(true)
+    audio.setMuted(!sound)
     audio.startIntro()
     startIntro()
   }

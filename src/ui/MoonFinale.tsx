@@ -38,7 +38,7 @@ export function MoonFinale() {
       {stage === 'letter' && (
         <div className="finale">
           <div className="letter" role="dialog" aria-label="Carta">
-            <div className="letter__sheet">
+            <div className="letter__sheet" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
               <div className="letter__seal">
                 <span className="eyebrow" style={{ color: 'var(--gold)' }}>Carta</span>
                 <span className="rule" />

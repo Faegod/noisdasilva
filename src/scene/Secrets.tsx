@@ -284,7 +284,7 @@ function Comets({ secret }: { secret?: Secret }) {
   return (
     <>
       <points geometry={geometry} material={material} frustumCulled={false} renderOrder={3} />
-      <group ref={hit}>
+      <group ref={hit} visible={false}>
         {secret && (
           <mesh {...handlers}>
             <sphereGeometry args={[7, 12, 8]} />

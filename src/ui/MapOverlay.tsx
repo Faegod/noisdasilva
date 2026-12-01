@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { Vector3 } from 'three'
 import { constellations, moon, planets, secrets } from '../content'
 import { useStore } from '../lib/store'
 import { cameraRef, registry } from '../lib/registry'
@@ -7,8 +6,12 @@ import { IconClose } from './icons'
 import { go } from './nav'
 
 const S = 0.9 // escala mundo → SVG
-const v = new Vector3()
-const d = new Vector3()
+
+/** Posição x/z no mundo a partir da matriz (evita importar three na interface). */
+function xz(o: { matrixWorld: { elements: ArrayLike<number> } }) {
+  const e = o.matrixWorld.elements
+  return [e[12], e[14]] as const
+}
 
 /** Mapa de navegação: vista superior esquemática com a posição da câmera. */
 export function MapOverlay() {
@@ -16,6 +19,14 @@ export function MapOverlay() {
   const setOpen = useStore((s) => s.setMapOpen)
   const discoveries = useStore((s) => s.discoveries)
   const svg = useRef<SVGSVGElement>(null)
+  const closeBtn = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const prev = document.activeElement as HTMLElement | null
+    closeBtn.current?.focus({ preventScroll: true })
+    return () => prev?.focus?.({ preventScroll: true })
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -27,24 +38,24 @@ export function MapOverlay() {
           const o = registry.get(`planet:${p.id}`)
           const el = root.querySelector<SVGGElement>(`[data-p="${p.id}"]`)
           if (o && el) {
-            o.getWorldPosition(v)
-            el.setAttribute('transform', `translate(${(v.x * S).toFixed(1)} ${(v.z * S).toFixed(1)})`)
+            const [x, z] = xz(o)
+            el.setAttribute('transform', `translate(${(x * S).toFixed(1)} ${(z * S).toFixed(1)})`)
           }
         })
         const m = registry.get('moon')
         const mel = root.querySelector<SVGGElement>('[data-p="moon"]')
         if (m && mel) {
-          m.getWorldPosition(v)
-          mel.setAttribute('transform', `translate(${(v.x * S).toFixed(1)} ${(v.z * S).toFixed(1)})`)
+          const [x, z] = xz(m)
+          mel.setAttribute('transform', `translate(${(x * S).toFixed(1)} ${(z * S).toFixed(1)})`)
         }
         const cam = cameraRef.current
         const cel = root.querySelector<SVGGElement>('[data-cam]')
         if (cam && cel) {
-          cam.getWorldPosition(v)
-          cam.getWorldDirection(d)
-          const ang = (Math.atan2(d.z, d.x) * 180) / Math.PI
-          const x = Math.max(-190, Math.min(190, v.x * S))
-          const z = Math.max(-190, Math.min(190, v.z * S))
+          const e = cam.matrixWorld.elements
+          // A câmera olha para -Z local.
+          const ang = (Math.atan2(-e[10], -e[8]) * 180) / Math.PI
+          const x = Math.max(-190, Math.min(190, e[12] * S))
+          const z = Math.max(-190, Math.min(190, e[14] * S))
           cel.setAttribute('transform', `translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${ang.toFixed(1)})`)
         }
       }
@@ -59,7 +70,7 @@ export function MapOverlay() {
 
   return (
     <div className="map" role="dialog" aria-modal="true" aria-label="Mapa do universo">
-      <button className="panel__close" onClick={() => setOpen(false)} aria-label="Fechar mapa">
+      <button className="panel__close" ref={closeBtn} onClick={() => setOpen(false)} aria-label="Fechar mapa">
         <IconClose />
       </button>
       <div className="map__chart">

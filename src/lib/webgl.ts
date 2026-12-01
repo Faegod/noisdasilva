@@ -5,6 +5,7 @@ export function hasWebGL(): boolean {
       canvas.getContext('webgl2') ||
       canvas.getContext('webgl') ||
       canvas.getContext('experimental-webgl')
+    ;(gl as WebGLRenderingContext | null)?.getExtension('WEBGL_lose_context')?.loseContext()
     return Boolean(gl)
   } catch {
     return false

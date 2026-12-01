@@ -361,6 +361,7 @@ button {
 }
 .hud[data-on='true'] { opacity: 1; }
 .hud > * { pointer-events: auto; }
+.hud[data-on='false'] > * { pointer-events: none; }
 
 .hud__brand {
   position: absolute;

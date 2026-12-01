@@ -33,7 +33,8 @@ export const moonFragment = /* glsl */ `
       float dist = length(d) / r;
       if (o.y > 0.55 && dist < 1.4) {
         float bowl = (dist * dist - 1.0) * 0.6;
-        float rim = exp(-pow((dist - 1.0) * 5.0, 2.0)) * 0.35;
+        float k = (dist - 1.0) * 5.0;
+        float rim = exp(-k * k) * 0.35;
         h += mix(bowl + rim, 0.0, smoothstep(1.0, 1.4, dist));
       }
     }

@@ -213,11 +213,15 @@ export function CameraRig() {
       const shot = isTravel ? overviewShot(aspect) : shotFor(st.focus, aspect)
       const f = flight.current
       if (!shot) {
+        // Sem destino (ex.: cometa em movimento): encerra qualquer voo em curso.
         f.active = false
+        f.shot = null
+        st.setFlying(false)
+        c.enabled = true
         return
       }
-      c.getPosition(f.from)
-      c.getTarget(f.fromT)
+      c.getPosition(f.from, false)
+      c.getTarget(f.fromT, false)
       f.to.copy(shot.pos)
       f.toT.copy(shot.target)
       f.shot = shot

@@ -1,7 +1,3 @@
-import { ColorManagement } from 'three'
-// Cores em hex são usadas como estão (sem conversão para espaço linear).
-ColorManagement.enabled = false
-
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { handleResetParam } from './lib/store'

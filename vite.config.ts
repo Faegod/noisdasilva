@@ -13,9 +13,12 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei'],
+        // Apenas as bibliotecas 3D vão para chunks próprios, carregados sob demanda.
+        manualChunks(id) {
+          if (id.includes('preload-helper') || id.includes('commonjsHelpers')) return 'react'
+          if (/\/node_modules\/(react|react-dom|scheduler|zustand|use-sync-external-store)\//.test(id)) return 'react'
+          if (id.includes('/node_modules/three/')) return 'three'
+          if (id.includes('/node_modules/@react-three/') || id.includes('/node_modules/three-stdlib/') || id.includes('/node_modules/camera-controls/')) return 'r3f'
         },
       },
     },

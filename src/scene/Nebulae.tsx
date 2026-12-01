@@ -75,7 +75,8 @@ const backgroundFragment = /* glsl */ `
   varying vec3 vDir;
   void main() {
     vec3 d = normalize(vDir);
-    float band = exp(-pow(d.y * 0.9 + d.x * 0.42, 2.0) * 9.0);
+    float bd = d.y * 0.9 + d.x * 0.42;
+    float band = exp(-bd * bd * 9.0);
     vec3 base = vec3(0.006, 0.008, 0.02);
     vec3 col = base + vec3(0.018, 0.016, 0.045) * band;
     col += vec3(0.02, 0.01, 0.035) * smoothstep(0.2, 1.0, dot(d, normalize(vec3(-0.8, 0.25, -0.55))));

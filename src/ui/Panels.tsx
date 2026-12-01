@@ -81,6 +81,7 @@ export function Panels() {
   const [shown, setShown] = useState<Focus | null>(null)
   const [leaving, setLeaving] = useState(false)
   const scroll = useRef<HTMLDivElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
 
   const wantsPanel = focus.kind === 'memory' || focus.kind === 'planet' || focus.kind === 'secret'
 
@@ -103,11 +104,17 @@ export function Panels() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantsPanel, flying, focusKey(focus)])
 
+  // Acessibilidade: leva o foco ao painel quando ele abre.
+  const shownKey = shown ? focusKey(shown) : null
+  useEffect(() => {
+    if (shownKey) close.current?.focus({ preventScroll: true })
+  }, [shownKey])
+
   if (!shown) return null
 
   return (
-    <aside className="panel" data-leaving={leaving} key={focusKey(shown)} aria-live="polite">
-      <button className="panel__close" onClick={goBack} aria-label="Fechar e voltar">
+    <aside className="panel" data-leaving={leaving} key={focusKey(shown)} aria-label="Conteúdo">
+      <button className="panel__close" ref={close} onClick={goBack} aria-label="Fechar e voltar">
         <IconClose />
       </button>
       <div className="panel__scroll" ref={scroll}>

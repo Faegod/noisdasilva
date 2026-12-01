@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { mediaUrl, type AudioTrack, type Photo, type VideoClip } from '../content'
 import { audio } from '../lib/audio'
 import { IconClose, IconPause, IconPlay } from './icons'
@@ -18,9 +19,13 @@ export function AudioPlayer({ track, label }: { track: AudioTrack; label?: strin
   const [duration, setDuration] = useState(0)
   const [failed, setFailed] = useState(false)
 
-  useEffect(() => () => {
-    if (playing) audio.duck(false)
-  }, [playing])
+  const ducked = useRef(false)
+  const setDuck = (on: boolean) => {
+    if (ducked.current === on) return
+    ducked.current = on
+    audio.duck(on)
+  }
+  useEffect(() => () => setDuck(false), [])
 
   const toggle = () => {
     const a = el.current
@@ -76,15 +81,15 @@ export function AudioPlayer({ track, label }: { track: AudioTrack; label?: strin
         preload="metadata"
         onPlay={() => {
           setPlaying(true)
-          audio.duck(true)
+          setDuck(true)
         }}
         onPause={() => {
           setPlaying(false)
-          audio.duck(false)
+          setDuck(false)
         }}
         onEnded={() => {
           setPlaying(false)
-          audio.duck(false)
+          setDuck(false)
         }}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
@@ -95,6 +100,14 @@ export function AudioPlayer({ track, label }: { track: AudioTrack; label?: strin
 }
 
 export function Video({ clip }: { clip: VideoClip }) {
+  const playing = useRef(false)
+  const set = (on: boolean) => {
+    if (playing.current === on) return
+    playing.current = on
+    audio.duck(on)
+  }
+  // Ao fechar o painel com o vídeo tocando, o React não dispara onPause.
+  useEffect(() => () => set(false), [])
   return (
     <video
       className="video"
@@ -103,9 +116,9 @@ export function Video({ clip }: { clip: VideoClip }) {
       controls
       playsInline
       preload="none"
-      onPlay={() => audio.duck(true)}
-      onPause={() => audio.duck(false)}
-      onEnded={() => audio.duck(false)}
+      onPlay={() => set(true)}
+      onPause={() => set(false)}
+      onEnded={() => set(false)}
       aria-label={clip.title ?? 'Vídeo'}
     />
   )
@@ -148,7 +161,8 @@ export function Lightbox({ photos, index, onClose }: { photos: Photo[]; index: n
   })
 
   const p = photos[i]
-  return (
+  // Portal no body: o painel tem mask-image, que recortaria um elemento fixo.
+  return createPortal(
     <div
       className="lightbox"
       role="dialog"
@@ -171,6 +185,7 @@ export function Lightbox({ photos, index, onClose }: { photos: Photo[]; index: n
         <p>{p.caption}</p>
         <button className="tool" onClick={() => go(1)} disabled={photos.length < 2}>Próxima</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

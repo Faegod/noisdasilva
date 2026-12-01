@@ -20,9 +20,14 @@ export function Fallback() {
     }))
     let raf = 0
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const resize = () => {
+      c.width = window.innerWidth * dpr
+      c.height = window.innerHeight * dpr
+      if (reduced) draw(0)
+    }
     const draw = (t: number) => {
-      const w = (c.width = window.innerWidth * dpr)
-      const h = (c.height = window.innerHeight * dpr)
+      const w = c.width
+      const h = c.height
       const g = ctx.createRadialGradient(w * 0.7, h * 0.3, 0, w * 0.7, h * 0.3, Math.max(w, h) * 0.8)
       g.addColorStop(0, 'rgba(60,45,130,0.35)')
       g.addColorStop(0.5, 'rgba(20,30,80,0.15)')
@@ -42,8 +47,13 @@ export function Fallback() {
       ctx.globalAlpha = 1
       if (!reduced) raf = requestAnimationFrame(draw)
     }
+    resize()
+    window.addEventListener('resize', resize)
     raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', resize)
+    }
   }, [])
 
   return (
