@@ -42,17 +42,15 @@ Todo o conteúdo (textos, datas, fotos, áudio, constelações, planetas, segred
 
 ## Publicar no GitHub Pages
 
-1. No repositório, vá em Settings → Pages → Source e escolha **GitHub Actions**.
-2. Vá em Actions → **Deploy** → **Run workflow**.
-3. Ao terminar, o endereço aparece no job `deploy`
-   (`https://<usuario>.github.io/<repositorio>/`).
+O site está publicado em **https://faegod.github.io/noisdasilva/**, servido a partir do branch `gh-pages`.
 
-A publicação é manual de propósito: pushes e pull requests apenas rodam o build para conferir que nada quebrou; nada vai ao ar sem você apertar o botão.
+Depois de editar fotos, textos ou memórias, publique a nova versão com:
 
-Atenção:
+```bash
+npm run publicar
+```
 
-- Pages em repositórios privados exige um plano pago do GitHub.
-- Um site do Pages é público, mesmo que o repositório seja privado. Quem tiver o link poderá abrir. Não publique nada que você não queira que seja visto.
+O comando gera o build de produção e o envia ao branch `gh-pages`; o GitHub atualiza o site em 1–2 minutos. Lembre-se: o site é público para quem tiver o link.
 
 ## Compatibilidade
 
