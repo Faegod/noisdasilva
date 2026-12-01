@@ -65,15 +65,13 @@ export function Fallback() {
           <h1 className="intro__title" style={{ textAlign: 'left' }}>{config.title}</h1>
           <p className="intro__subtitle" data-on="true" style={{ textAlign: 'left' }}>{config.subtitle}</p>
           <span className="fallback__note">Versão simplificada — este dispositivo não oferece gráficos 3D.</span>
-          <div style={{ position: 'relative' }}>
-            <div className="counter" style={{ position: 'static' }}>
-              <Counter />
-            </div>
+          <div className="fallback__counter">
+            <Counter />
           </div>
         </header>
         {constellations.map((c) => (
           <section key={c.id} style={{ display: 'grid', gap: 36 }}>
-            <div className="focus-title" style={{ position: 'static', transform: 'none', textAlign: 'left', width: 'auto' }}>
+            <div className="focus-title" style={{ position: 'static', transform: 'none', translate: 'none', textAlign: 'left', width: 'auto' }}>
               <span className="focus-title__numeral">{c.numeral}</span>
               <span className="focus-title__name">{c.name}</span>
             </div>

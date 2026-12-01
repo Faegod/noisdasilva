@@ -58,12 +58,12 @@ export const moonFragment = /* glsl */ `
     float c3 = (uDetail > 0.5 && lod3 > 0.0) ? craters(p * 34.0 + 3.0) * lod3 : 0.0;
     float reg = mix(0.5, fbm(p * 14.0) * 0.5 + 0.5, lod2);
     float grit = lod3 > 0.0 ? fbm3(p * 90.0) * lod3 : 0.0;
-    float h = c1 * 0.8 + c2 * 0.45 + c3 * 0.18;
+    float h = c1 * 0.45 + c2 * 0.4 + c3 * 0.22;
 
     // Bump mapping em espaço de tela (barato: sem reavaliar crateras).
     vec3 sx = dFdx(vWorldPos);
     vec3 sy = dFdy(vWorldPos);
-    vec2 dh = vec2(dFdx(h), dFdy(h)) * 0.9;
+    vec2 dh = vec2(dFdx(h), dFdy(h)) * 0.4;
     vec3 r1 = cross(sy, N);
     vec3 r2 = cross(N, sx);
     float det = dot(sx, r1);
@@ -73,7 +73,7 @@ export const moonFragment = /* glsl */ `
 
     vec3 base = mix(vec3(0.62, 0.61, 0.6), vec3(0.32, 0.33, 0.36), maria);
     base *= 0.82 + reg * 0.3 + grit * 0.08;
-    base *= 1.0 + h * 0.25;
+    base *= 1.0 + clamp(h, -0.6, 0.4) * 0.18;
 
     float diff = max(dot(n, L), 0.0);
     // Reflexão retro (opposition surge) suave típica do regolito.

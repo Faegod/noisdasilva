@@ -63,7 +63,7 @@ export function Moon({ quality }: { quality: Quality }) {
   })
 
   const handlers = selectable(key, () => useStore.getState().setFocus({ kind: 'moon' }))
-  const seg = quality === 'high' ? 160 : quality === 'medium' ? 128 : 72
+  const seg = quality === 'high' ? 224 : quality === 'medium' ? 192 : 96
 
   return (
     <>
