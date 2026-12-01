@@ -32,9 +32,10 @@ export const moonFragment = /* glsl */ `
       float r = 0.25 + o.x * 0.3;
       float dist = length(d) / r;
       if (o.y > 0.55 && dist < 1.4) {
-        float bowl = (dist * dist - 1.0) * 0.6;
-        float k = (dist - 1.0) * 5.0;
-        float rim = exp(-k * k) * 0.35;
+        // Perfil de cratera em unidades do raio da cratera: fundo raso, borda suave.
+        float bowl = (smoothstep(0.0, 1.0, dist) - 1.0) * 0.45 * r;
+        float k = (dist - 1.0) * 4.0;
+        float rim = exp(-k * k) * 0.12 * r;
         h += mix(bowl + rim, 0.0, smoothstep(1.0, 1.4, dist));
       }
     }
@@ -58,12 +59,17 @@ export const moonFragment = /* glsl */ `
     float c3 = (uDetail > 0.5 && lod3 > 0.0) ? craters(p * 34.0 + 3.0) * lod3 : 0.0;
     float reg = mix(0.5, fbm(p * 14.0) * 0.5 + 0.5, lod2);
     float grit = lod3 > 0.0 ? fbm3(p * 90.0) * lod3 : 0.0;
-    float h = c1 * 0.45 + c2 * 0.4 + c3 * 0.22;
+    float hills = lod1 > 0.0 ? fbm(p * 9.0) * lod1 : 0.0;
+    // Altura em unidades de mundo (proporcional ao raio da Lua), para relevo crível.
+    float R = length(vObj);
+    float h = R * (c1 / 4.0 + c2 / 11.0 + c3 / 34.0) * 0.8 + R * hills * 0.006;
 
     // Bump mapping em espaço de tela (barato: sem reavaliar crateras).
     vec3 sx = dFdx(vWorldPos);
     vec3 sy = dFdy(vWorldPos);
-    vec2 dh = vec2(dFdx(h), dFdy(h)) * 0.4;
+    // Atenua o relevo em ângulos rasantes (perto do horizonte), onde ele serrilharia.
+    float graze = smoothstep(0.04, 0.3, dot(N, V));
+    vec2 dh = vec2(dFdx(h), dFdy(h)) * graze;
     vec3 r1 = cross(sy, N);
     vec3 r2 = cross(N, sx);
     float det = dot(sx, r1);
@@ -72,8 +78,8 @@ export const moonFragment = /* glsl */ `
     if (abs(det) < 1e-12) n = N;
 
     vec3 base = mix(vec3(0.62, 0.61, 0.6), vec3(0.32, 0.33, 0.36), maria);
-    base *= 0.82 + reg * 0.3 + grit * 0.08;
-    base *= 1.0 + clamp(h, -0.6, 0.4) * 0.18;
+    base *= 0.82 + reg * 0.3 + grit * 0.05 * graze;
+    base *= 1.0 + clamp(c2 + c3, -0.3, 0.2) * 0.25;
 
     float diff = max(dot(n, L), 0.0);
     // Reflexão retro (opposition surge) suave típica do regolito.
